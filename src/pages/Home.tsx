@@ -6,7 +6,7 @@ import {
   IonInput, IonSelect, IonSelectOption, useIonToast,
   IonCard, IonCardContent
 } from '@ionic/react';
-import { refreshOutline, calculatorOutline, flashOutline } from 'ionicons/icons';
+import { refreshOutline, calculatorOutline, flashOutline, checkmarkCircleOutline } from 'ionicons/icons';
 import './Home.css';
 import { supabase } from '../supabaseClient';
 import CalculadoraRamo from '../components/CalculadoraRamo';
@@ -21,29 +21,36 @@ const Home: React.FC = () => {
   const [prereqsAILuminar, setPrereqsAILuminar] = useState<string[]>([]);
   
   // --- ESTADOS: MODO REAL ---
-  const [modoReal, setModoReal] = useState(false); // false = Simulación, true = Real
+  const [modoReal, setModoReal] = useState(false); 
   const [progresoReal, setProgresoReal] = useState<any[]>([]);
   
   // --- ESTADOS: MODAL DE NOTAS ---
   const [mostrarModal, setMostrarModal] = useState(false);
   const [ramoSeleccionado, setRamoSeleccionado] = useState<any>(null);
-  const [tipoIngreso, setTipoIngreso] = useState('rapido'); // 'rapido' o 'calculadora'
+  const [tipoIngreso, setTipoIngreso] = useState('rapido'); 
   
   const [notaInput, setNotaInput] = useState('');
   const [estadoInput, setEstadoInput] = useState('aprobado');
+
+  // --- DETECTOR DE PANTALLA (Web vs Móvil) ---
+  const [esDesktop, setEsDesktop] = useState(window.innerWidth >= 768);
+
+  useEffect(() => {
+    const handleResize = () => setEsDesktop(window.innerWidth >= 768);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   useEffect(() => {
     cargarDatos();
   }, []);
 
   const cargarDatos = async () => {
-    // 1. Cargar Usuario
     const { data: { user } } = await supabase.auth.getUser();
     if (user && user.user_metadata?.nombre_completo) {
       setNombreUsuario(user.user_metadata.nombre_completo.split(' ')[0]);
     }
 
-    // 2. Cargar Malla
     const { data: ramosData } = await supabase.from('ramos').select('*').order('semestreramos', { ascending: true });
     const { data: prereqsData } = await supabase.from('prerrequisitos').select('*');
     
@@ -55,18 +62,16 @@ const Home: React.FC = () => {
       setRamos(mallaConPrerrequisitos);
     }
 
-    // 3. Cargar Progreso Real
     if (user) {
       const { data: progreso } = await supabase.from('progreso_usuarios').select('*').eq('user_id', user.id);
       if (progreso) setProgresoReal(progreso);
     }
   };
 
-  // --- LÓGICA DE ESTADOS Y CLASES ---
   const obtenerEstadoRamo = (ramo: any) => {
     if (modoReal) {
       const registro = progresoReal.find(p => p.ramo_id === ramo.idramos);
-      if (registro) return registro.estado; // 'aprobado', 'reprobado', 'cursando'
+      if (registro) return registro.estado; 
       
       const aprobadosReales = progresoReal.filter(p => p.estado === 'aprobado').map(p => p.ramo_id);
       const cumplePrereqs = ramo.prerrequisitos.every((id: string) => aprobadosReales.includes(id));
@@ -101,7 +106,6 @@ const Home: React.FC = () => {
     }
   };
 
-  // --- GUARDAR EN SUPABASE ---
   const guardarNota = async (notaCalculada?: number, estadoCalculado?: string, configCalculadora?: any) => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user || !ramoSeleccionado) return;
@@ -127,7 +131,6 @@ const Home: React.FC = () => {
     cargarDatos();
   };
 
-  // --- MOTOR MATEMÁTICO: PPA ---
   const calcularPPA = () => {
     let sumaNotasXCreditos = 0;
     let totalCreditos = 0;
@@ -165,16 +168,17 @@ const Home: React.FC = () => {
         </IonToolbar>
       </IonHeader>
       
-      <IonContent className="ion-padding">
+      <IonContent className="ion-padding" style={{ '--background': '#f8f9fa' }}>
         
         {/* ENCABEZADO Y PPA */}
         {nombreUsuario && (
-          <div style={{ marginBottom: '15px' }}>
-            <h1 style={{ margin: '0 0 5px 0', fontSize: '1.8rem', fontWeight: 'bold' }}>Hola, {nombreUsuario} 👋</h1>
+          <div style={{ marginBottom: '20px', padding: '10px 5px' }}>
+            <h1 style={{ margin: '0 0 8px 0', fontSize: '1.8rem', fontWeight: '800', color: '#1f1f1f' }}>Hola, {nombreUsuario} 👋</h1>
             {modoReal && (
-              <IonCard color="tertiary" style={{ margin: '10px 0' }}>
-                <IonCardContent style={{ padding: '10px', textAlign: 'center' }}>
-                  <h2 style={{ margin: 0, fontWeight: 'bold', fontSize: '1.2rem' }}>PPA Actual: {calcularPPA()}</h2>
+              <IonCard style={{ margin: '10px 0 0 0', borderRadius: '12px', boxShadow: '0 4px 15px rgba(56, 128, 255, 0.15)', background: 'linear-gradient(135deg, #3880ff 0%, #3171e0 100%)', color: 'white' }}>
+                <IonCardContent style={{ padding: '15px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: '1rem', fontWeight: '600', opacity: 0.9 }}>PPA Actual</span>
+                  <h2 style={{ margin: 0, fontWeight: 'bold', fontSize: '1.6rem', color: 'white' }}>{calcularPPA()}</h2>
                 </IonCardContent>
               </IonCard>
             )}
@@ -182,23 +186,23 @@ const Home: React.FC = () => {
         )}
 
         {/* SELECTOR DE MODOS */}
-        <IonSegment value={modoReal ? 'real' : 'simulacion'} onIonChange={e => setModoReal(e.detail.value === 'real')} style={{ marginBottom: '20px' }}>
+        <IonSegment value={modoReal ? 'real' : 'simulacion'} onIonChange={e => setModoReal(e.detail.value === 'real')} style={{ marginBottom: '25px', background: 'white', borderRadius: '8px', padding: '4px' }}>
           <IonSegmentButton value="simulacion">
-            <IonLabel>Simulación</IonLabel>
+            <IonLabel style={{ fontWeight: '600' }}>Simulación</IonLabel>
           </IonSegmentButton>
           <IonSegmentButton value="real">
-            <IonLabel>Mi Historial (Real)</IonLabel>
+            <IonLabel style={{ fontWeight: '600' }}>Mi Historial</IonLabel>
           </IonSegmentButton>
         </IonSegment>
 
         <div className="malla-container">
           {semestres.map((semestre) => (
             <div key={semestre} className="semestre-columna">
-              <h3>Semestre {semestre}</h3>
+              <h3 style={{ color: '#666', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '15px' }}>Semestre {semestre}</h3>
               {ramos.filter((r) => r.semestreramos === semestre).map((ramo) => {
                 const estado = obtenerEstadoRamo(ramo);
                 const esPrerequisito = prereqsAILuminar.includes(ramo.idramos);
-                return (
+return (
                   <div 
                     key={ramo.idramos} 
                     className={`ramo-card ${estado} ${esPrerequisito ? 'destacado-prereq' : ''}`}
@@ -210,11 +214,33 @@ const Home: React.FC = () => {
                     <div className="ramo-nombre">{ramo.nombreramos}</div>
                     <div className="ramo-creditos">{ramo.creditosramos} CR</div>
                     
-                    {modoReal && progresoReal.find(p => p.ramo_id === ramo.idramos)?.nota_final && (
-                      <div style={{ marginTop: '5px', fontWeight: 'bold', color: '#10dc60' }}>
-                        Nota: {progresoReal.find(p => p.ramo_id === ramo.idramos)?.nota_final}
-                      </div>
-                    )}
+                    {/* --- NUEVA INSIGNIA DE NOTA --- */}
+                    {modoReal && (() => {
+                      const registro = progresoReal.find(p => p.ramo_id === ramo.idramos);
+                      if (registro && registro.nota_final != null) {
+                        const esAprobado = registro.nota_final >= 4.0;
+                        return (
+                          <div style={{ 
+                            marginTop: '10px', 
+                            padding: '4px 0', 
+                            backgroundColor: esAprobado ? 'rgba(45, 211, 111, 0.15)' : 'rgba(235, 68, 90, 0.15)', 
+                            color: esAprobado ? '#219653' : '#eb445a', 
+                            borderRadius: '6px',
+                            fontWeight: '800', 
+                            display: 'flex', 
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            gap: '5px',
+                            fontSize: '0.9rem',
+                            width: '100%'
+                          }}>
+                            <IonIcon icon={esAprobado ? checkmarkCircleOutline : undefined} />
+                            Nota: {Number(registro.nota_final).toFixed(1)}
+                          </div>
+                        );
+                      }
+                      return null;
+                    })()}
                   </div>
                 );
               })}
@@ -222,30 +248,54 @@ const Home: React.FC = () => {
           ))}
         </div>
 
-        {/* MODAL PARA REGISTRAR NOTAS */}
-        <IonModal isOpen={mostrarModal} onDidDismiss={() => setMostrarModal(false)} initialBreakpoint={0.65} breakpoints={[0, 0.65, 0.9]}>
-          <IonContent className="ion-padding">
+        {/* MODAL MODERNO PARA REGISTRAR NOTAS */}
+        <IonModal 
+          isOpen={mostrarModal} 
+          onDidDismiss={() => setMostrarModal(false)} 
+          // Si es computador, anulamos los breakpoints. Si es móvil, los activamos.
+          initialBreakpoint={esDesktop ? undefined : 0.90} 
+          breakpoints={esDesktop ? undefined : [0, 0.5, 0.90, 1]}
+          className={esDesktop ? 'modal-web-centrado' : ''}
+          style={esDesktop ? {} : { '--border-radius': '24px 24px 0 0' }}
+        >
+          <IonContent className="ion-padding" style={{ '--background': '#f8f9fa' }}>
             {ramoSeleccionado && (
-              <>
-                <h2 style={{ textAlign: 'center', marginBottom: '20px', fontWeight: 'bold' }}>{ramoSeleccionado.nombreramos}</h2>
+              <div style={{ paddingBottom: '40px' }}>
                 
-                <IonSegment value={tipoIngreso} onIonChange={e => setTipoIngreso(e.detail.value as string)} style={{ marginBottom: '20px' }}>
+                {/* ENCABEZADO DEL MODAL */}
+                <div style={{ textAlign: 'center', padding: '15px 10px 25px' }}>
+                  <div style={{ display: 'inline-block', background: '#e0e4eb', color: '#3880ff', padding: '6px 16px', borderRadius: '20px', fontSize: '0.8rem', fontWeight: 'bold', letterSpacing: '0.5px', marginBottom: '12px' }}>
+                    {ramoSeleccionado.idramos} • {ramoSeleccionado.creditosramos} CR
+                  </div>
+                  <h2 style={{ margin: 0, fontWeight: '900', fontSize: '1.4rem', color: '#1f1f1f', lineHeight: '1.3' }}>
+                    {ramoSeleccionado.nombreramos}
+                  </h2>
+                </div>
+                
+                {/* SELECTOR DE TIPO DE INGRESO */}
+                <IonSegment value={tipoIngreso} onIonChange={e => setTipoIngreso(e.detail.value as string)} style={{ marginBottom: '25px', background: 'white', borderRadius: '10px', padding: '4px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
                   <IonSegmentButton value="rapido">
-                    <IonIcon icon={flashOutline} />
-                    <IonLabel>Rápido</IonLabel>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 0' }}>
+                      <IonIcon icon={flashOutline} />
+                      <IonLabel style={{ fontWeight: '600' }}>Rápido</IonLabel>
+                    </div>
                   </IonSegmentButton>
                   <IonSegmentButton value="calculadora">
-                    <IonIcon icon={calculatorOutline} />
-                    <IonLabel>Calculadora</IonLabel>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 0' }}>
+                      <IonIcon icon={calculatorOutline} />
+                      <IonLabel style={{ fontWeight: '600' }}>Calculadora</IonLabel>
+                    </div>
                   </IonSegmentButton>
                 </IonSegment>
 
                 {tipoIngreso === 'rapido' ? (
-                  <>
+                  <div style={{ background: 'white', padding: '20px', borderRadius: '16px', boxShadow: '0 4px 15px rgba(0,0,0,0.03)', border: '1px solid #f0f0f0' }}>
+                    <h3 style={{ margin: '0 0 20px 0', fontSize: '1rem', color: '#666', fontWeight: '600' }}>Ingreso Directo</h3>
+                    
                     <IonSelect 
-                      label="Estado del Ramo" labelPlacement="floating" fill="outline" 
+                      label="Estado Académico" labelPlacement="floating" fill="outline" 
                       value={estadoInput} onIonChange={e => setEstadoInput(e.detail.value)} 
-                      style={{ marginBottom: '15px' }}
+                      style={{ marginBottom: '20px' }}
                     >
                       <IonSelectOption value="aprobado">Aprobado</IonSelectOption>
                       <IonSelectOption value="cursando">Cursando</IonSelectOption>
@@ -255,20 +305,23 @@ const Home: React.FC = () => {
                     <IonInput 
                       type="number" step="0.1" label="Nota Final (Opcional)" labelPlacement="floating" fill="outline"
                       placeholder="Ej: 5.5" value={notaInput} onIonChange={e => setNotaInput(e.detail.value!)} 
-                      style={{ marginBottom: '20px' }}
+                      style={{ marginBottom: '25px' }}
                     />
 
-                    <IonButton expand="block" shape="round" onClick={() => guardarNota()}>
+                    <IonButton expand="block" shape="round" color="primary" onClick={() => guardarNota()} style={{ height: '50px', fontSize: '1.05rem', fontWeight: 'bold' }}>
                       Guardar Progreso
                     </IonButton>
-                  </>
+                  </div>
                 ) : (
-                  <CalculadoraRamo 
-                    configGuardada={progresoReal.find(p => p.ramo_id === ramoSeleccionado.idramos)?.configuracion_calculadora}
-                    onGuardar={guardarNota}
-                  />
+                  <div style={{ background: 'white', padding: '20px', borderRadius: '16px', boxShadow: '0 4px 15px rgba(0,0,0,0.03)', border: '1px solid #f0f0f0' }}>
+                    <CalculadoraRamo 
+                      configGuardada={progresoReal.find(p => p.ramo_id === ramoSeleccionado.idramos)?.configuracion_calculadora}
+                      onGuardar={guardarNota}
+                      mostrarGuardar={true}
+                    />
+                  </div>
                 )}
-              </>
+              </div>
             )}
           </IonContent>
         </IonModal>

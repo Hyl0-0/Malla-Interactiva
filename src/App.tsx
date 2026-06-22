@@ -70,7 +70,7 @@ const App: React.FC = () => {
           <IonMenu contentId="main-content">
             <IonHeader>
               <IonToolbar color="primary">
-                <IonTitle>Panel de Control</IonTitle>
+                <IonTitle>Menú</IonTitle>
               </IonToolbar>
             </IonHeader>
             <IonContent>
@@ -87,7 +87,7 @@ const App: React.FC = () => {
                   <IonLabel>Calculadora Libre</IonLabel>
                 </IonItem>
                 
-                <IonItem button onClick={() => alert('Esta función estará disponible pronto')} style={{ marginBottom: '5px' }}>
+                {/*<IonItem button onClick={() => alert('Esta función estará disponible pronto')} style={{ marginBottom: '5px' }}>
                   <IonIcon slot="start" icon={trendingUpOutline} color="medium" />
                   <IonLabel>Progreso Histórico</IonLabel>
                 </IonItem>
@@ -95,7 +95,7 @@ const App: React.FC = () => {
                 <IonItem button onClick={() => alert('Esta función estará disponible pronto')} style={{ marginBottom: '20px' }}>
                   <IonIcon slot="start" icon={settingsOutline} color="medium" />
                   <IonLabel>Configuración</IonLabel>
-                </IonItem>
+                </IonItem>*/}
 
                 {/* BOTÓN PARA CERRAR SESIÓN MODERNO */}
                 <div style={{ padding: '0 15px' }}>

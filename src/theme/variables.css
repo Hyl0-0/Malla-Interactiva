@@ -1,2 +1,32 @@
 /* For information on how to create your own theme, please refer to:
 http://ionicframework.com/docs/theming/ */
+/* ==========================================================================
+   ESTILO MODERNO PARA BARRAS DE DESPLAZAMIENTO (Global)
+   ========================================================================== */
+
+/* Para Chrome, Edge y Safari */
+::-webkit-scrollbar {
+  width: 8px; /* Ancho de la barra vertical */
+  height: 8px; /* Alto de la barra horizontal */
+}
+
+::-webkit-scrollbar-track {
+  background: transparent; /* Fondo de la pista invisible */
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #cdd0d5; /* Color de la barrita */
+  border-radius: 10px; /* Bordes bien redondeados */
+  border: 2px solid transparent; /* Truco para que se vea aún más delgada */
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #aeb2b8; /* Color al pasar el mouse por encima */
+}
+
+/* Para Firefox */
+* {
+  scrollbar-width: thin; /* Barra delgada */
+  scrollbar-color: #cdd0d5 transparent; /* Color de la barra y el fondo */
+}
