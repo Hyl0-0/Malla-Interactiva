@@ -97,3 +97,9 @@
   z-index: 10;
 }
 
+.ramo-card.cursando {
+  background-color: #ffc409;
+  color: #000;
+  border: 1px solid #e5b000;
+  box-shadow: 0 4px 10px rgba(255, 196, 9, 0.3);
+}
